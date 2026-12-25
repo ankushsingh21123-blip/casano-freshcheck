@@ -21,7 +21,9 @@ Decision rules (applied in order):
   5. Keyword overlap below 0.30 -> POSSIBLY_STALE.
   6. At least one extracted claim not found in evidence AND overlap
      below 0.50 -> POSSIBLY_STALE (partial corroboration only).
-  7. Otherwise -> FRESH.
+  7. An unmatched extracted numeric figure -> POSSIBLY_STALE.
+  8. Evidence older by more than 90 days -> UNKNOWN.
+  9. Otherwise -> FRESH.
 """
 
 from __future__ import annotations
@@ -179,14 +181,16 @@ def evidence_date_from_snippet(snippet: str) -> date | None:
 
 
 def _normalize_for_match(value: str) -> str:
-    return re.sub(r"[^a-z0-9.]+", "", value.lower())
+    # Keep units, decimal points and token boundaries. Ignore grouping commas.
+    value = re.sub(r"(?<=\d),(?=\d{3}\b)", "", value.casefold())
+    return " ".join(re.findall(r"\$?\d+(?:\.\d+)?%?|[a-z]+", value))
 
 
 def _claim_found_in_evidence(claim: str, evidence_text_normalized: str) -> bool:
     normalized = _normalize_for_match(claim)
     if not normalized:
         return False
-    return normalized in evidence_text_normalized
+    return f" {normalized} " in f" {evidence_text_normalized} "
 
 
 def keyword_overlap(answer: str, evidence_text: str) -> tuple[float, list[str]]:
@@ -322,7 +326,9 @@ def evaluate_verdict(
         )
         return {"verdict": "POSSIBLY_STALE", "reasons": reasons, "signals": signals}
 
-    if claims_not_found and overlap < 0.50:
+    if claims_not_found and (overlap < 0.50 or any(
+        claim in claims["number_claims"] for claim in claims_not_found
+    )):
         reasons.append(
             f"Keyword overlap is {overlap:.0%}, but some claims from the "
             f"answer were not found in the evidence: "
@@ -331,8 +337,11 @@ def evaluate_verdict(
         return {"verdict": "POSSIBLY_STALE", "reasons": reasons, "signals": signals}
 
     reasons.append(
-        f"Evidence corroborates the answer (keyword overlap {overlap:.0%})."
+        f"Evidence shares terms with the answer (keyword overlap {overlap:.0%})."
     )
+    if gap_days is not None and gap_days < -90:
+        reasons.append("All dated evidence predates the answer by more than 90 days.")
+        return {"verdict": "UNKNOWN", "reasons": reasons, "signals": signals}
     if newest_evidence_date and answer_date:
         reasons.append(
             f"The newest evidence date ({newest_evidence_date}) is within "

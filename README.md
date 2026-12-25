@@ -1,5 +1,11 @@
 # FreshCheck — Stale-Answer Detector for AI Applications
 
+[Explore 5 synthetic examples](https://ankushsingh21123-blip.github.io/casano-freshcheck/) generated directly by the Python rules. The public examples run without external model, search or database requests.
+
+An unmatched numeric claim can now trigger a review even if the surrounding terms match. If the newest source is more than 90 days older than the answer, the checker no longer infers freshness from word overlap alone.
+
+To reproduce the public results, install the backend dependencies, enter `backend/` and run `python build_examples.py`. The script replaces only the generated `docs/examples.json` file.
+
 Built by **Casano** (solo: Ankush Singh) for the HackCulture Global AI
 Hackathon, Tavily track.
 

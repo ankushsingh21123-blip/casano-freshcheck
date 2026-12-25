@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreshCheck · Casano</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242822;background:#faf8f1;font:16px/1.58 system-ui}
+main{max-width:980px;margin:auto;padding:4vh 5%}header,footer,.controls{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:2px solid #6c3929;padding-bottom:15px}header b{font:700 1.4rem Georgia}a{color:#6c3929;text-underline-offset:.25em}
+h1{font:normal clamp(2.5rem,6vw,4.4rem)/1.06 Georgia;letter-spacing:-.04em;margin:.8em 0 .25em}p{max-width:66ch}
+.controls{margin:32px 0 20px}select,button{background:white;min-height:44px;border:1px solid #687369;color:#232925;padding:9px 14px;border-radius:5px;font:inherit;max-width:100%}
+button{background:#6c3929;color:#fff;cursor:pointer}article{display:grid;grid-template-columns:1.25fr 1fr;border:1px solid #b5b9ad;background:white;border-radius:6px;overflow:hidden}
+section{padding:clamp(18px,3vw,32px);min-width:0;overflow-wrap:anywhere}section+section{background:#6c3929;color:white}h2{font:normal 2rem Georgia;margin:12px 0}small{font:bold 13px/1.6 monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;background:#f3f2e9;font:15px/1.5 monospace}ul{padding-left:19px}li{margin-block:9px}footer{font-size:14px;margin:25px 0}#context{color:#555b50}
+@media(max-width:640px){article{display:block}.controls select{width:100%}}
+</style>
+<main><header><b>Casano / FreshCheck</b><a href="https://github.com/ankushsingh21123-blip/casano-freshcheck">Source code ↗</a></header>
+<h1>Does the evidence still fit?</h1><p>Compare the same claim against five fictional sources. The verdict is a heuristic. Matching terms and dates cannot establish that a claim is true.</p>
+<div class="controls"><select aria-label="Example" id="pick" disabled></select><button id="next" disabled>Next example →</button></div>
+<article aria-live="polite"><section><small id="position"></small><h2 id="title">Loading examples…</h2>
+<b>Stored answer</b><p id="input"></p><b>Evidence excerpt</b><pre id="sample"></pre><p id="context"></p></section>
+<section><small>RESULT</small><h2 id="result"></h2><ul id="notes"></ul></section></article>
+<footer>Recorded examples · No live service calls<a href="examples.json">Inspect the data</a></footer></main>
+<script>
+const el=id=>document.getElementById(id),pick=el('pick');
+async function start(){
+ const response=await fetch('examples.json');if(!response.ok)throw Error();
+ const rows=await response.json();
+ rows.forEach((row,i)=>pick.add(new Option(String(i+1).padStart(2,'0')+' · '+row.group,i)));
+ function draw(){
+  const i=pick.selectedIndex,row=rows[i];
+  el('position').textContent='EXAMPLE '+(i+1)+' / '+rows.length;
+  for(const key of ['title','input','sample','result','context'])el(key).textContent=row[key];
+  el('notes').replaceChildren(...row.notes.map(note=>{const li=document.createElement('li');li.textContent=note;return li}));
+ }
+ pick.onchange=draw;
+ el('next').onclick=()=>{pick.selectedIndex=(pick.selectedIndex+1)%rows.length;draw()};
+ pick.disabled=el('next').disabled=false;draw();
+}
+start().catch(()=>el('title').textContent='Examples unavailable. Reload to retry.')
+</script></html>

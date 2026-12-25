@@ -1,0 +1,59 @@
+[
+  {
+    "group": "Exact figure",
+    "title": "Exact figure",
+    "input": "Widget demand grew 45% this month.",
+    "sample": "Widget demand grew 45% this month.",
+    "context": "Answer dated 2025-01-01 \u00b7 Evidence dated 2025-01-03",
+    "result": "FRESH",
+    "notes": [
+      "Evidence shares terms with the answer (keyword overlap 100%).",
+      "The newest evidence date (2025-01-03) is within 90 days of the answer date (2025-01-01)."
+    ]
+  },
+  {
+    "group": "Different figure",
+    "title": "Different figure",
+    "input": "Widget demand grew 45% this month.",
+    "sample": "Widget demand grew 145% this month.",
+    "context": "Answer dated 2025-01-01 \u00b7 Evidence dated 2025-01-03",
+    "result": "POSSIBLY STALE",
+    "notes": [
+      "Keyword overlap is 100%, but some claims from the answer were not found in the evidence: 45%."
+    ]
+  },
+  {
+    "group": "Old evidence",
+    "title": "Old evidence",
+    "input": "Widget demand grew 45% this month.",
+    "sample": "Widget demand grew 45% this month.",
+    "context": "Answer dated 2025-01-01 \u00b7 Evidence dated 2023-01-01",
+    "result": "UNKNOWN",
+    "notes": [
+      "Evidence shares terms with the answer (keyword overlap 100%).",
+      "All dated evidence predates the answer by more than 90 days."
+    ]
+  },
+  {
+    "group": "Newer evidence",
+    "title": "Newer evidence",
+    "input": "Widget demand grew 45% this month.",
+    "sample": "Widget demand grew 45% this month.",
+    "context": "Answer dated 2025-01-01 \u00b7 Evidence dated 2025-06-01",
+    "result": "POSSIBLY STALE",
+    "notes": [
+      "The newest evidence is dated 2025-06-01, 151 days after the answer date 2025-01-01; the answer may predate newer information."
+    ]
+  },
+  {
+    "group": "No evidence",
+    "title": "No evidence",
+    "input": "Widget demand grew 45% this month.",
+    "sample": "No documents supplied",
+    "context": "Answer dated 2025-01-01 \u00b7 Evidence dated unknown",
+    "result": "UNKNOWN",
+    "notes": [
+      "No evidence was returned, so freshness cannot be judged."
+    ]
+  }
+]

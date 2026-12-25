@@ -155,3 +155,20 @@ def test_extract_claims_separates_dates_and_numbers():
     assert any(d["date"] == "2022-01-01" for d in claims["date_claims"])
     assert "$1,250" in claims["number_claims"]
     assert "8.5%" in claims["number_claims"]
+
+def test_percent_claim_is_not_a_substring():
+    for value in ("145%", "45", "45.5%", "0.45%"):
+        result = evaluate_verdict("Widget demand grew 45% this month.", None,
+                                  [_evidence(f"Widget demand grew {value} this month.", None)])
+        assert result["verdict"] == "POSSIBLY_STALE"
+        assert "45%" in result["signals"]["claims_not_found_in_evidence"]
+
+def test_grouped_and_ungrouped_numbers_match():
+    result = evaluate_verdict("Factory produces 1,200 new widgets.", None,
+                              [_evidence("Factory produces 1200 new widgets.", None)])
+    assert "1,200" in result["signals"]["claims_found_in_evidence"]
+
+def test_old_sources_cannot_establish_freshness():
+    text = "The train schedule includes four evening services."
+    result = evaluate_verdict(text, date(2025, 1, 1), [_evidence(text, "2023-01-01")])
+    assert result["verdict"] == "UNKNOWN"
